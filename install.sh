@@ -3,9 +3,10 @@
 set -euo pipefail
 
 SERVICE_NAME="market-bot"
+REPO_SLUG="${REPO_SLUG:-aghar042-netizen/bot}"   # owner/repo on GitHub
 INSTALL_DIR="${INSTALL_DIR:-$HOME/market-bot}"
 ENV_FILE="$INSTALL_DIR/.env"
-SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-.}")" 2>/dev/null && pwd || echo .)"
 SUDO=""
 [ "$(id -u)" -ne 0 ] && SUDO="sudo"
 
@@ -13,6 +14,23 @@ info() { printf '\n\033[1;34m[*]\033[0m %s\n' "$*"; }
 ok()   { printf '\033[1;32m[+]\033[0m %s\n' "$*"; }
 warn() { printf '\033[1;33m[!]\033[0m %s\n' "$*"; }
 die()  { printf '\033[1;31m[x]\033[0m %s\n' "$*" >&2; exit 1; }
+
+# ---------- download project files when run as a one-liner (curl | bash) ----------
+if [ ! -f "$SRC_DIR/as_bot.py" ]; then
+  info "Downloading project files from GitHub ($REPO_SLUG)..."
+  SRC_DIR="$(mktemp -d)"
+  for f in as_bot.py requirements.txt; do
+    if [ -n "${GH_TOKEN:-}" ]; then
+      curl -fsSL -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github.raw" \
+        "https://api.github.com/repos/$REPO_SLUG/contents/$f" -o "$SRC_DIR/$f" \
+        || die "Could not download $f. Check the token and the repo name."
+    else
+      curl -fsSL "https://raw.githubusercontent.com/$REPO_SLUG/main/$f" -o "$SRC_DIR/$f" \
+        || die "Could not download $f. Check the repo name (REPO_SLUG)."
+    fi
+  done
+  ok "Project files downloaded."
+fi
 
 # ---------- load previous values (if re-installing / updating) ----------
 BOT_TOKEN=""; OWNER_CHAT_ID=""; CHANNEL_ID=""; CHANNEL_USERNAME=""

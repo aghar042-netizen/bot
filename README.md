@@ -1,29 +1,45 @@
-# Telegram Market Price Bot - Installer
+# ربات قیمت بازار تلگرام
 
-## Install on a Linux server (Ubuntu/Debian)
+این ربات قیمت ارز، طلا، سکه، نقره، ارز دیجیتال و تصویر گزارش را در کانال تلگرام منتشر می‌کند. نصب با یک دستور انجام می‌شود.
 
-Private repo, one-time login with GitHub CLI:
+## پیش‌نیاز
+- سرور لینوکسی Ubuntu یا Debian با دسترسی `sudo`
+- توکن ربات از @BotFather
+- آیدی عددی تلگرام خودت از @userinfobot (قبلش یک بار به ربات `/start` بده)
+- آیدی کانال، مثل `@mychannel` یا `-100...` (ربات باید در کانال ادمین باشد)
 
-    gh auth login
-    gh repo clone OWNER/REPO && cd REPO && bash install.sh
+## نصب
+روی سرور این دستور را اجرا کن:
 
-Or with git (you will be asked for GitHub credentials / token):
+```bash
+curl -fsSL https://raw.githubusercontent.com/aghar042-netizen/bot/main/install.sh | REPO_SLUG=aghar042-netizen/bot bash
+```
 
-    git clone https://github.com/OWNER/REPO.git && cd REPO && bash install.sh
+نصب‌کننده فقط این موارد را می‌پرسد:
+- **BOT_TOKEN**: توکن ربات
+- **OWNER_CHAT_ID**: آیدی عددی تو
+- **CHANNEL_ID**: آیدی کانال
+- **CHANNEL_USERNAME**: فقط اگر CHANNEL_ID عددی باشد
 
-The installer asks for:
-- BOT_TOKEN: from @BotFather
-- OWNER_CHAT_ID: your numeric id from @userinfobot (send /start to the bot once)
-- CHANNEL_ID: @channelname or -100... id
-- CHANNEL_USERNAME: @channelname (asked only for numeric channel ids)
+بعد از نصب، ربات به‌صورت سرویس اجرا می‌شود و با روشن شدن سرور خودش بالا می‌آید.
 
-Settings are stored in ~/market-bot/.env (readable only by you).
-The bot runs as a systemd service: it starts on boot and restarts on crash.
+## آپدیت
+همان دستور نصب را دوباره اجرا کن. با Enter مقادیر قبلی نگه داشته می‌شوند.
 
-## Update / change settings
-Run the same command again. Press Enter to keep the old values.
+## دستورهای مفید
+```bash
+sudo systemctl status market-bot     # وضعیت ربات
+sudo journalctl -u market-bot -f     # لاگ زنده
+sudo systemctl restart market-bot    # ری‌استارت
+nano ~/market-bot/.env               # تغییر تنظیمات، بعد ری‌استارت
+```
 
-## Notes
-- Never commit .env or your token to the repo.
-- Sales message and other texts are in as_bot.py (SALES_MESSAGE, etc.).
-- Persian font: optional. Put Vazirmatn-Bold.ttf next to as_bot.py if the download fails.
+## نکات امنیتی
+- توکن و آیدی‌ها فقط در فایل `~/market-bot/.env` ذخیره می‌شوند و فقط کاربر خودت می‌تواند آن را بخواند.
+- توکن ربات را هیچ‌جا داخل ریپو commit نکن.
+- اگر توکن لو رفت، در @BotFather با `/revoke` عوضش کن و نصب را دوباره اجرا کن.
+
+## عیب‌یابی
+- **Could not download**: اتصال اینترنت یا نام ریپو (REPO_SLUG) را بررسی کن.
+- **Service did not start**: با `sudo journalctl -u market-bot -n 50` خطا را ببین.
+- **Bot token is invalid**: توکن را از @BotFather دوباره بگیر.
