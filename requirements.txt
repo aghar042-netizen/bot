@@ -1,0 +1,7 @@
+requests
+beautifulsoup4
+certifi
+tzdata
+Pillow
+arabic-reshaper
+python-bidi
